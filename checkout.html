@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Checkout — Complete your order at ChocoShop">
+  <title>Checkout — ChocoShop</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="navbar" id="main-navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand" id="navbar-brand">🛍️ <span>ChocoShop</span></a>
+      <button class="nav-toggle" id="nav-toggle-btn" aria-label="Toggle navigation">☰</button>
+      <div class="nav-links" id="nav-links">
+        <a href="index.html" id="nav-home">Home</a>
+        <a href="login.html" id="nav-login">Login</a>
+        <a href="register.html" id="nav-register">Register</a>
+        <a href="products.html" id="nav-products">Products</a>
+        <a href="cart.html" id="nav-cart" class="cart-link">Cart <span class="cart-badge" id="cart-badge-nav">0</span></a>
+        <a href="contact.html" id="nav-contact">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══ PAGE HEADER ═══ -->
+  <div class="page-header" id="checkout-page-header">
+    <div class="container">
+      <div class="breadcrumb" id="checkout-breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="separator">/</span>
+        <a href="cart.html">Cart</a>
+        <span class="separator">/</span>
+        <span>Checkout</span>
+      </div>
+      <h1 id="checkout-heading">Checkout</h1>
+    </div>
+  </div>
+
+  <!-- ═══ CHECKOUT CONTENT ═══ -->
+  <div class="container">
+    <div class="checkout-grid" id="checkout-grid">
+      <!-- Shipping + Payment Form -->
+      <div>
+        <div class="checkout-form-card" id="shipping-form-card" style="margin-bottom:24px;">
+          <h3 id="shipping-heading">📦 Shipping Address</h3>
+          <form id="checkout-form" onsubmit="return handleCheckout(event)">
+            <div class="form-group">
+              <label for="checkout-fullname">Full Name</label>
+              <input type="text" class="form-control" id="checkout-fullname" name="checkout-fullname" placeholder="Enter your full name">
+              <div class="form-error" id="checkout-fullname-error"></div>
+            </div>
+            <div class="form-group">
+              <label for="checkout-address">Street Address</label>
+              <input type="text" class="form-control" id="checkout-address" name="checkout-address" placeholder="123 Main Street">
+              <div class="form-error" id="checkout-address-error"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div class="form-group">
+                <label for="checkout-city">City</label>
+                <input type="text" class="form-control" id="checkout-city" name="checkout-city" placeholder="City">
+                <div class="form-error" id="checkout-city-error"></div>
+              </div>
+              <div class="form-group">
+                <label for="checkout-state">State</label>
+                <input type="text" class="form-control" id="checkout-state" name="checkout-state" placeholder="State">
+                <div class="form-error" id="checkout-state-error"></div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div class="form-group">
+                <label for="checkout-zip">ZIP Code</label>
+                <input type="text" class="form-control" id="checkout-zip" name="checkout-zip" placeholder="12345">
+                <div class="form-error" id="checkout-zip-error"></div>
+              </div>
+              <div class="form-group">
+                <label for="checkout-phone">Phone Number</label>
+                <input type="tel" class="form-control" id="checkout-phone" name="checkout-phone" placeholder="+1 (555) 000-0000">
+                <div class="form-error" id="checkout-phone-error"></div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="checkout-form-card" id="payment-form-card">
+          <h3 id="payment-heading">💳 Payment Method</h3>
+          <div class="payment-methods" id="payment-methods">
+            <label class="payment-method" id="payment-card-option">
+              <input type="radio" id="payment-card" name="payment-method" value="card" checked>
+              <span>Credit / Debit Card</span>
+            </label>
+            <label class="payment-method" id="payment-upi-option">
+              <input type="radio" id="payment-upi" name="payment-method" value="upi">
+              <span>UPI</span>
+            </label>
+            <label class="payment-method" id="payment-cod-option">
+              <input type="radio" id="payment-cod" name="payment-method" value="cod">
+              <span>Cash on Delivery</span>
+            </label>
+          </div>
+          <div class="form-error" id="checkout-payment-error"></div>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div>
+        <div class="cart-summary" id="checkout-summary" style="max-width:100%;">
+          <h3>Order Summary</h3>
+          <div id="checkout-items-list">
+            <!-- Rendered by JS -->
+          </div>
+          <div class="cart-summary-row">
+            <span>Subtotal</span>
+            <span id="checkout-subtotal">$0.00</span>
+          </div>
+          <div class="cart-summary-row">
+            <span>Shipping</span>
+            <span id="checkout-shipping">Free</span>
+          </div>
+          <div class="cart-summary-row">
+            <span>Tax (8%)</span>
+            <span id="checkout-tax">$0.00</span>
+          </div>
+          <div class="cart-summary-row total">
+            <span>Total</span>
+            <span id="checkout-total">$0.00</span>
+          </div>
+          <button type="button" class="btn btn-primary" id="place-order-btn" onclick="handleCheckout(event)" style="width:100%;margin-top:20px;">🚀 Place Order</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ORDER SUCCESS OVERLAY ═══ -->
+  <div class="order-success-overlay" id="order-success-overlay">
+    <div class="order-success-card" id="order-success-card">
+      <div class="checkmark">🎉</div>
+      <h2 id="order-success-title">Order Placed!</h2>
+      <p id="order-success-message">Your order has been placed successfully. Thank you for shopping with ChocoShop!</p>
+      <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:24px;">Order ID: <strong id="order-id">#CS-000000</strong></p>
+      <a href="index.html" class="btn btn-primary" id="order-success-home-btn">Continue Shopping</a>
+    </div>
+  </div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer" id="main-footer">
+    <div class="container">
+      <div class="footer-bottom" id="footer-bottom">
+        <p>&copy; 2026 ChocoShop. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const cart = getCart();
+      const itemsList = document.getElementById('checkout-items-list');
+
+      if (cart.length === 0) {
+        itemsList.innerHTML = '<p style="color:var(--text-muted);padding:12px 0;">Your cart is empty. <a href="products.html">Add products</a> first.</p>';
+        document.getElementById('place-order-btn').disabled = true;
+        return;
+      }
+
+      itemsList.innerHTML = cart.map(item => `
+        <div class="cart-summary-row" id="checkout-item-${item.id}">
+          <span>${item.title} × ${item.qty}</span>
+          <span>$${(item.price * item.qty).toFixed(2)}</span>
+        </div>
+      `).join('');
+
+      const subtotal = getCartTotal();
+      const tax = subtotal * 0.08;
+      const total = subtotal + tax;
+      document.getElementById('checkout-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+      document.getElementById('checkout-tax').textContent = `$${tax.toFixed(2)}`;
+      document.getElementById('checkout-total').textContent = `$${total.toFixed(2)}`;
+
+      // Highlight selected payment method
+      document.querySelectorAll('input[name="payment-method"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+          radio.closest('.payment-method').classList.add('selected');
+        });
+      });
+      // Initial highlight
+      document.querySelector('.payment-method').classList.add('selected');
+    });
+
+    function handleCheckout(e) {
+      if (e) e.preventDefault();
+      let valid = true;
+      const errorFields = [
+        'checkout-fullname-error', 'checkout-address-error',
+        'checkout-city-error', 'checkout-state-error',
+        'checkout-zip-error', 'checkout-phone-error'
+      ];
+      errorFields.forEach(hideFieldError);
+
+      const fullname = document.getElementById('checkout-fullname').value.trim();
+      const address = document.getElementById('checkout-address').value.trim();
+      const city = document.getElementById('checkout-city').value.trim();
+      const state = document.getElementById('checkout-state').value.trim();
+      const zip = document.getElementById('checkout-zip').value.trim();
+      const phone = document.getElementById('checkout-phone').value.trim();
+
+      if (!fullname) { showFieldError('checkout-fullname-error', 'Name is required'); valid = false; }
+      if (!address) { showFieldError('checkout-address-error', 'Address is required'); valid = false; }
+      if (!city) { showFieldError('checkout-city-error', 'City is required'); valid = false; }
+      if (!state) { showFieldError('checkout-state-error', 'State is required'); valid = false; }
+      if (!zip) { showFieldError('checkout-zip-error', 'ZIP code is required'); valid = false; }
+      if (!phone) { showFieldError('checkout-phone-error', 'Phone is required'); valid = false; }
+
+      if (!valid) return false;
+
+      // Generate order ID
+      const orderId = `#CS-${Date.now().toString().slice(-6)}`;
+      document.getElementById('order-id').textContent = orderId;
+
+      // Clear cart
+      clearCart();
+
+      // Show success overlay
+      document.getElementById('order-success-overlay').classList.add('visible');
+      return false;
+    }
+  </script>
+</body>
+</html>

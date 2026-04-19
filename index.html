@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ChocoShop - Premium online shopping for electronics, fashion, beauty and home essentials.">
+  <title>ChocoShop — Premium Online Store</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="navbar" id="main-navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand" id="navbar-brand">🛍️ <span>ChocoShop</span></a>
+      <button class="nav-toggle" id="nav-toggle-btn" aria-label="Toggle navigation">☰</button>
+      <div class="nav-links" id="nav-links">
+        <a href="index.html" id="nav-home">Home</a>
+        <a href="login.html" id="nav-login">Login</a>
+        <a href="register.html" id="nav-register">Register</a>
+        <a href="products.html" id="nav-products">Products</a>
+        <a href="cart.html" id="nav-cart" class="cart-link">Cart <span class="cart-badge" id="cart-badge-nav">0</span></a>
+        <a href="contact.html" id="nav-contact">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══ HERO SECTION ═══ -->
+  <section class="hero" id="hero-section">
+    <div class="container">
+      <h1 id="hero-title">Shop the <span>Future</span></h1>
+      <p id="hero-subtitle">Discover premium products with unbeatable prices. From cutting‑edge electronics to handcrafted goods — everything you love, delivered.</p>
+      <div class="hero-buttons">
+        <a href="products.html" class="btn btn-primary" id="hero-shop-btn">Browse Products</a>
+        <a href="register.html" class="btn btn-secondary" id="hero-signup-btn">Create Account</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FEATURED PRODUCTS ═══ -->
+  <section class="section" id="featured-section">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="featured-heading">Featured Products</h2>
+        <p id="featured-subheading">Hand-picked items our customers love</p>
+      </div>
+      <div class="product-grid stagger" id="featured-products-grid">
+        <!-- Rendered by JS -->
+      </div>
+      <div style="text-align:center;margin-top:40px;">
+        <a href="products.html" class="btn btn-secondary" id="view-all-products-btn">View All Products →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ HIDDEN ELEMENT (for Selenium testing) ═══ -->
+  <div id="hidden-test-element" class="hidden" data-testid="hidden-element">This element is hidden for Selenium testing purposes.</div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer" id="main-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h3>🛍️ <span>ChocoShop</span></h3>
+          <p>Your one-stop destination for premium products. Quality meets affordability in every purchase.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <a href="index.html" id="footer-home">Home</a>
+          <a href="products.html" id="footer-products">Products</a>
+          <a href="cart.html" id="footer-cart">Cart</a>
+          <a href="contact.html" id="footer-contact">Contact</a>
+        </div>
+        <div class="footer-col">
+          <h4>Account</h4>
+          <a href="login.html" id="footer-login">Login</a>
+          <a href="register.html" id="footer-register">Register</a>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <a href="#" id="footer-privacy">Privacy Policy</a>
+          <a href="#" id="footer-terms">Terms of Service</a>
+        </div>
+      </div>
+      <div class="footer-bottom" id="footer-bottom">
+        <p>&copy; 2026 ChocoShop. All rights reserved. Built for Selenium IDE Testing.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    // Render 3 featured products (first 3)
+    document.addEventListener('DOMContentLoaded', () => {
+      const featured = PRODUCTS.slice(0, 3);
+      renderProductGrid('featured-products-grid', featured);
+    });
+  </script>
+</body>
+</html>

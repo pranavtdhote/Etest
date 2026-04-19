@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Product details — ChocoShop">
+  <title>Product Details — ChocoShop</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="navbar" id="main-navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand" id="navbar-brand">🛍️ <span>ChocoShop</span></a>
+      <button class="nav-toggle" id="nav-toggle-btn" aria-label="Toggle navigation">☰</button>
+      <div class="nav-links" id="nav-links">
+        <a href="index.html" id="nav-home">Home</a>
+        <a href="login.html" id="nav-login">Login</a>
+        <a href="register.html" id="nav-register">Register</a>
+        <a href="products.html" id="nav-products">Products</a>
+        <a href="cart.html" id="nav-cart" class="cart-link">Cart <span class="cart-badge" id="cart-badge-nav">0</span></a>
+        <a href="contact.html" id="nav-contact">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══ PRODUCT DETAIL ═══ -->
+  <div class="container">
+    <div class="product-detail fade-in-up" id="product-detail-section">
+      <div class="product-detail-image" id="product-detail-image-wrapper">
+        <img src="" alt="" id="detail-product-image">
+      </div>
+      <div class="product-detail-info" id="product-detail-info">
+        <div class="breadcrumb" id="detail-breadcrumb">
+          <a href="index.html">Home</a>
+          <span class="separator">/</span>
+          <a href="products.html">Products</a>
+          <span class="separator">/</span>
+          <span id="detail-breadcrumb-name">Product</span>
+        </div>
+        <h1 id="detail-product-title">Product Title</h1>
+        <div class="rating" id="detail-product-rating"></div>
+        <div class="price" id="detail-product-price">$0.00</div>
+        <p class="description" id="detail-product-description">Loading product details...</p>
+
+        <div class="qty-selector" id="qty-selector">
+          <label for="detail-qty">Quantity:</label>
+          <input type="number" id="detail-qty" name="detail-qty" min="1" max="10" value="1">
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="detail-add-to-cart-btn" onclick="addDetailToCart()">🛒 Add to Cart</button>
+          <a href="cart.html" class="btn btn-secondary" id="detail-go-to-cart-btn">Go to Cart</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer" id="main-footer">
+    <div class="container">
+      <div class="footer-bottom" id="footer-bottom">
+        <p>&copy; 2026 ChocoShop. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    let currentDetailProduct = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      const product = getProductById(id);
+
+      if (!product) {
+        document.getElementById('product-detail-section').innerHTML = `
+          <div class="cart-empty" style="grid-column:1/-1;">
+            <h3>Product not found</h3>
+            <p>The product you're looking for doesn't exist.</p>
+            <a href="products.html" class="btn btn-primary" id="back-to-products-btn" style="margin-top:16px;">Browse Products</a>
+          </div>`;
+        return;
+      }
+
+      currentDetailProduct = product;
+      document.title = `${product.title} — ChocoShop`;
+      document.getElementById('detail-product-image').src = product.image;
+      document.getElementById('detail-product-image').alt = product.title;
+      document.getElementById('detail-product-title').textContent = product.title;
+      document.getElementById('detail-product-price').textContent = `$${product.price.toFixed(2)}`;
+      document.getElementById('detail-product-description').textContent = product.description;
+      document.getElementById('detail-product-rating').innerHTML = `${renderStars(product.rating)} <span style="color:var(--text-muted);margin-left:6px;">${product.rating} / 5 (${product.reviews} reviews)</span>`;
+      document.getElementById('detail-breadcrumb-name').textContent = product.title;
+    });
+
+    function addDetailToCart() {
+      if (!currentDetailProduct) return;
+      const qty = parseInt(document.getElementById('detail-qty').value) || 1;
+      addToCart(currentDetailProduct.id, qty);
+    }
+  </script>
+</body>
+</html>

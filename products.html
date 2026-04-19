@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Browse all ChocoShop products — electronics, fashion, beauty and more.">
+  <title>Products — ChocoShop</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="navbar" id="main-navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand" id="navbar-brand">🛍️ <span>ChocoShop</span></a>
+      <button class="nav-toggle" id="nav-toggle-btn" aria-label="Toggle navigation">☰</button>
+      <div class="nav-links" id="nav-links">
+        <a href="index.html" id="nav-home">Home</a>
+        <a href="login.html" id="nav-login">Login</a>
+        <a href="register.html" id="nav-register">Register</a>
+        <a href="products.html" id="nav-products">Products</a>
+        <a href="cart.html" id="nav-cart" class="cart-link">Cart <span class="cart-badge" id="cart-badge-nav">0</span></a>
+        <a href="contact.html" id="nav-contact">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══ PAGE HEADER ═══ -->
+  <div class="page-header" id="products-page-header">
+    <div class="container">
+      <div class="breadcrumb" id="products-breadcrumb">
+        <a href="index.html" id="breadcrumb-home">Home</a>
+        <span class="separator">/</span>
+        <span>Products</span>
+      </div>
+      <h1 id="products-heading">All Products</h1>
+      <p id="products-subheading">Explore our curated collection of premium items</p>
+    </div>
+  </div>
+
+  <!-- ═══ PRODUCTS SECTION ═══ -->
+  <section class="section" id="products-section">
+    <div class="container">
+      <!-- Filter Bar -->
+      <div class="filter-bar" id="filter-bar">
+        <label for="category-filter">Filter by:</label>
+        <select id="category-filter" name="category-filter" onchange="filterProducts()">
+          <option value="all">All Categories</option>
+          <option value="electronics">Electronics</option>
+          <option value="fashion">Fashion</option>
+          <option value="beauty">Beauty</option>
+          <option value="home">Home</option>
+        </select>
+        <label for="sort-filter" style="margin-left:12px;">Sort by:</label>
+        <select id="sort-filter" name="sort-filter" onchange="filterProducts()">
+          <option value="default">Default</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+        </select>
+      </div>
+
+      <!-- Product count -->
+      <p id="product-count" style="color:var(--text-muted);font-size:0.85rem;margin-bottom:24px;">Showing 6 products</p>
+
+      <!-- Products Grid -->
+      <div class="product-grid stagger" id="all-products-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Disabled button for Selenium testing -->
+  <div class="container" style="padding-bottom:40px;">
+    <button class="btn btn-secondary disabled" id="disabled-load-more-btn" disabled>Load More (Coming Soon)</button>
+  </div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer" id="main-footer">
+    <div class="container">
+      <div class="footer-bottom" id="footer-bottom">
+        <p>&copy; 2026 ChocoShop. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    let currentProducts = [...PRODUCTS];
+
+    function filterProducts() {
+      const category = document.getElementById('category-filter').value;
+      const sort = document.getElementById('sort-filter').value;
+
+      let filtered = [...PRODUCTS];
+
+      // Category filter
+      if (category !== 'all') {
+        filtered = filtered.filter(p => p.category === category);
+      }
+
+      // Sort
+      switch (sort) {
+        case 'price-low': filtered.sort((a, b) => a.price - b.price); break;
+        case 'price-high': filtered.sort((a, b) => b.price - a.price); break;
+        case 'rating': filtered.sort((a, b) => b.rating - a.rating); break;
+      }
+
+      currentProducts = filtered;
+      renderProductGrid('all-products-grid', filtered);
+      document.getElementById('product-count').textContent = `Showing ${filtered.length} product${filtered.length !== 1 ? 's' : ''}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProductGrid('all-products-grid', PRODUCTS);
+    });
+  </script>
+</body>
+</html>
