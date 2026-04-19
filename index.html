@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Selenium Automation Testing Practice Website — practice forms, buttons, links, tables, and dynamic elements." />
+  <title>Selenium Test Lab — Automation Practice</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #181b25;
+      --card: #1e2230;
+      --accent: #6c63ff;
+      --accent-light: #8b83ff;
+      --accent-glow: rgba(108,99,255,.25);
+      --success: #2ecc71;
+      --danger: #e74c3c;
+      --warning: #f1c40f;
+      --info: #3498db;
+      --text: #e8e8f0;
+      --text-muted: #9a9ab0;
+      --border: #2a2d3a;
+      --radius: 12px;
+      --shadow: 0 8px 32px rgba(0,0,0,.35);
+      --transition: .25s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a { color: var(--accent-light); text-decoration: none; transition: color var(--transition); }
+    a:hover { color: #fff; }
+
+    img { max-width: 100%; height: auto; display: block; border-radius: var(--radius); }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 32px;
+      background: rgba(15,17,23,.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .navbar__brand {
+      font-size: 1.35rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), #00d2ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .navbar__links { display: flex; gap: 20px; flex-wrap: wrap; }
+    .navbar__links a {
+      color: var(--text-muted); font-size: .92rem; font-weight: 500;
+      position: relative; padding-bottom: 2px;
+    }
+    .navbar__links a::after {
+      content: ''; position: absolute; left: 0; bottom: 0;
+      width: 0; height: 2px; background: var(--accent);
+      transition: width var(--transition);
+    }
+    .navbar__links a:hover { color: #fff; }
+    .navbar__links a:hover::after { width: 100%; }
+
+    /* ===== LAYOUT ===== */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    .section {
+      padding: 64px 0;
+    }
+    .section + .section { border-top: 1px solid var(--border); }
+
+    .section__title {
+      font-size: 1.75rem; font-weight: 700; margin-bottom: 8px;
+      background: linear-gradient(90deg, var(--accent), #00d2ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .section__sub {
+      color: var(--text-muted); margin-bottom: 32px; font-size: .95rem;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      text-align: center; padding: 100px 24px 80px;
+      background: radial-gradient(ellipse at 50% 0%, var(--accent-glow), transparent 70%);
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800;
+      background: linear-gradient(135deg, #fff, var(--accent-light));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 16px;
+    }
+    .hero p { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto 32px; }
+    .hero__badge {
+      display: inline-block; padding: 6px 18px;
+      border: 1px solid var(--accent); border-radius: 999px;
+      font-size: .82rem; color: var(--accent-light);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+      50% { box-shadow: 0 0 0 10px transparent; }
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(108,99,255,.18);
+    }
+    .card__title {
+      font-size: 1.15rem; font-weight: 600; margin-bottom: 16px; color: #fff;
+    }
+
+    /* ===== GRID ===== */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 28px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+
+    /* ===== INPUTS ===== */
+    label { display: block; font-size: .88rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"],
+    input[type="date"], textarea, select {
+      width: 100%; padding: 10px 14px; font-size: .95rem;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      outline: none; transition: border-color var(--transition);
+      margin-bottom: 14px;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+
+    /* checkboxes & radios */
+    .check-group, .radio-group { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 14px; }
+    .check-group label, .radio-group label {
+      display: flex; align-items: center; gap: 6px; cursor: pointer;
+      color: var(--text); font-size: .92rem;
+    }
+    input[type="checkbox"], input[type="radio"] {
+      accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 22px; font-size: .92rem; font-weight: 600;
+      border: none; border-radius: 8px; cursor: pointer;
+      transition: all var(--transition); color: #fff;
+    }
+    .btn:active { transform: scale(.96); }
+
+    .btn--primary   { background: linear-gradient(135deg, var(--accent), #8b83ff); }
+    .btn--primary:hover { box-shadow: 0 4px 20px var(--accent-glow); }
+
+    .btn--success   { background: linear-gradient(135deg, #27ae60, var(--success)); }
+    .btn--success:hover { box-shadow: 0 4px 20px rgba(46,204,113,.3); }
+
+    .btn--danger    { background: linear-gradient(135deg, #c0392b, var(--danger)); }
+    .btn--danger:hover  { box-shadow: 0 4px 20px rgba(231,76,60,.3); }
+
+    .btn--warning   { background: linear-gradient(135deg, #e67e22, var(--warning)); color: #1a1a2e; }
+    .btn--warning:hover { box-shadow: 0 4px 20px rgba(241,196,15,.3); }
+
+    .btn--info      { background: linear-gradient(135deg, #2980b9, var(--info)); }
+    .btn--info:hover    { box-shadow: 0 4px 20px rgba(52,152,219,.3); }
+
+    .btn--outline {
+      background: transparent; border: 1px solid var(--accent); color: var(--accent-light);
+    }
+    .btn--outline:hover { background: var(--accent); color: #fff; }
+
+    .btn--disabled {
+      background: #3a3a4a; color: #666; cursor: not-allowed; pointer-events: none; opacity: .6;
+    }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* ===== TABLE ===== */
+    .styled-table {
+      width: 100%; border-collapse: collapse; font-size: .92rem;
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .styled-table thead { background: linear-gradient(135deg, var(--accent), #4a42d4); }
+    .styled-table th {
+      padding: 14px 16px; text-align: left; font-weight: 600;
+      color: #fff; text-transform: uppercase; font-size: .8rem; letter-spacing: .5px;
+    }
+    .styled-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .styled-table tbody tr { transition: background var(--transition); }
+    .styled-table tbody tr:hover { background: rgba(108,99,255,.08); }
+
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: .78rem; font-weight: 600;
+    }
+    .badge--pass { background: rgba(46,204,113,.15); color: var(--success); }
+    .badge--fail { background: rgba(231,76,60,.15); color: var(--danger); }
+
+    /* ===== IMAGE GALLERY ===== */
+    .img-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .img-gallery figure {
+      position: relative; overflow: hidden; border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .img-gallery img {
+      width: 100%; height: 200px; object-fit: cover;
+      transition: transform .4s ease;
+    }
+    .img-gallery figure:hover img { transform: scale(1.08); }
+    .img-gallery figcaption {
+      padding: 10px 14px; font-size: .85rem; color: var(--text-muted);
+      background: var(--card); text-align: center;
+    }
+
+    /* ===== LINKS LIST ===== */
+    .links-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .links-list li a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 18px; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      transition: all var(--transition);
+    }
+    .links-list li a:hover {
+      background: var(--accent); color: #fff;
+      border-color: var(--accent); transform: translateX(6px);
+    }
+    .links-list .link-icon { font-size: 1.1rem; }
+
+    /* ===== TOGGLE BOX ===== */
+    .toggle-box {
+      padding: 20px; border-radius: var(--radius);
+      background: var(--surface); border: 1px solid var(--border);
+      margin-top: 14px; transition: all .35s ease;
+    }
+
+    /* ===== DYNAMIC LIST ===== */
+    .dynamic-list {
+      list-style: none; display: flex; flex-direction: column; gap: 6px;
+    }
+    .dynamic-list li {
+      padding: 10px 16px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .dynamic-list li .remove-btn {
+      background: none; border: none; color: var(--danger); cursor: pointer;
+      font-size: 1rem; transition: transform var(--transition);
+    }
+    .dynamic-list li .remove-btn:hover { transform: scale(1.3); }
+
+    /* ===== MULTI-SELECT ===== */
+    select[multiple] { height: 160px; }
+
+    /* ===== HIDDEN ELEMENT ===== */
+    .hidden-element { display: none; }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      text-align: center; padding: 28px 24px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      color: var(--text-muted); font-size: .85rem;
+    }
+    .footer span { color: var(--accent-light); font-weight: 600; }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed; bottom: 30px; right: 30px;
+      padding: 14px 24px; border-radius: 10px;
+      color: #fff; font-size: .92rem; font-weight: 500;
+      box-shadow: 0 8px 30px rgba(0,0,0,.4);
+      transform: translateY(120%); opacity: 0;
+      transition: all .4s cubic-bezier(.4,0,.2,1); z-index: 500;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast--success { background: linear-gradient(135deg, #27ae60, var(--success)); }
+    .toast--error   { background: linear-gradient(135deg, #c0392b, var(--danger)); }
+    .toast--info    { background: linear-gradient(135deg, #2980b9, var(--info)); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .navbar { flex-direction: column; gap: 10px; padding: 12px 16px; }
+      .navbar__links { justify-content: center; }
+      .hero { padding: 60px 16px 50px; }
+      .section { padding: 40px 0; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .btn-group { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══════════ NAVBAR ═══════════ -->
+  <nav class="navbar" id="navbar" name="navbar">
+    <div class="navbar__brand" id="brand-logo" name="brand-logo">⚡ Selenium Test Lab</div>
+    <div class="navbar__links" id="nav-links" name="nav-links">
+      <a href="#login-section" id="nav-login" name="nav-login">Login</a>
+      <a href="#form-section" id="nav-forms" name="nav-forms">Forms</a>
+      <a href="#checkbox-section" id="nav-checkboxes" name="nav-checkboxes">Checkboxes</a>
+      <a href="#dropdown-section" id="nav-dropdowns" name="nav-dropdowns">Dropdowns</a>
+      <a href="#buttons-section" id="nav-buttons" name="nav-buttons">Buttons</a>
+      <a href="#links-section" id="nav-links-section" name="nav-links-section">Links</a>
+      <a href="#images-section" id="nav-images" name="nav-images">Images</a>
+      <a href="#table-section" id="nav-table" name="nav-table">Table</a>
+      <a href="#dynamic-section" id="nav-dynamic" name="nav-dynamic">Dynamic</a>
+    </div>
+  </nav>
+
+  <!-- ═══════════ HERO ═══════════ -->
+  <header class="hero" id="hero" name="hero">
+    <div class="hero__badge" id="hero-badge" name="hero-badge">🔬 Practice Environment</div>
+    <h1 id="hero-title" name="hero-title">Selenium Automation Test Lab</h1>
+    <p id="hero-description" name="hero-description">A comprehensive practice website with forms, buttons, tables, links, images, and dynamic elements — everything you need to master Selenium WebDriver.</p>
+  </header>
+
+  <main class="container" id="main-content" name="main-content">
+
+    <!-- ═══════════ 1. LOGIN SECTION ═══════════ -->
+    <section class="section" id="login-section" name="login-section">
+      <h2 class="section__title" id="login-title" name="login-title">🔐 Login</h2>
+      <p class="section__sub" id="login-sub" name="login-sub">Practice Selenium login automation with email &amp; password fields.</p>
+
+      <div class="grid-2">
+        <div class="card" id="login-card" name="login-card">
+          <div class="card__title" id="login-card-title">Sign In</div>
+          <form id="login-form" name="login-form" onsubmit="return handleLogin(event)">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" name="login-email" placeholder="you@example.com" required />
+
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" name="login-password" placeholder="Enter your password" required />
+
+            <div style="margin-bottom:14px;">
+              <label style="display:flex;align-items:center;gap:6px;color:var(--text);cursor:pointer;">
+                <input type="checkbox" id="remember-me" name="remember-me" /> Remember me
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn--primary" id="login-btn" name="login-btn" style="width:100%;">Login</button>
+
+            <p style="text-align:center;margin-top:12px;">
+              <a href="#" id="forgot-password-link" name="forgot-password-link" onclick="showToast('Password reset link sent!','info')">Forgot Password?</a>
+            </p>
+          </form>
+        </div>
+
+        <div class="card" id="login-info-card" name="login-info-card">
+          <div class="card__title" id="login-info-title">Test Credentials</div>
+          <p style="color:var(--text-muted);margin-bottom:10px;">Use these for practice:</p>
+          <div style="background:var(--surface);padding:14px;border-radius:8px;font-family:monospace;font-size:.9rem;">
+            <div id="test-email-display" name="test-email-display">📧 admin@test.com</div>
+            <div id="test-pass-display" name="test-pass-display" style="margin-top:6px;">🔑 Test@1234</div>
+          </div>
+          <p style="color:var(--text-muted);margin-top:16px;font-size:.85rem;" id="login-result" name="login-result"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ 2. FORM SECTION ═══════════ -->
+    <section class="section" id="form-section" name="form-section">
+      <h2 class="section__title" id="form-title" name="form-title">📝 Registration Form</h2>
+      <p class="section__sub" id="form-sub" name="form-sub">Test text inputs, radio buttons, checkboxes, dropdowns, and form submission.</p>
+
+      <div class="card" id="form-card" name="form-card">
+        <form id="registration-form" name="registration-form" onsubmit="return handleRegistration(event)">
+          <div class="grid-2">
+            <div>
+              <label for="first-name">First Name</label>
+              <input type="text" id="first-name" name="first-name" placeholder="John" required />
+
+              <label for="last-name">Last Name</label>
+              <input type="text" id="last-name" name="last-name" placeholder="Doe" required />
+
+              <label for="reg-email">Email</label>
+              <input type="email" id="reg-email" name="reg-email" placeholder="john@example.com" required />
+
+              <label for="phone">Phone Number</label>
+              <input type="text" id="phone" name="phone" placeholder="+91 9876543210" />
+
+              <label for="dob">Date of Birth</label>
+              <input type="date" id="dob" name="dob" />
+            </div>
+
+            <div>
+              <label>Gender</label>
+              <div class="radio-group" id="gender-group" name="gender-group">
+                <label><input type="radio" id="gender-male" name="gender" value="male" /> Male</label>
+                <label><input type="radio" id="gender-female" name="gender" value="female" /> Female</label>
+                <label><input type="radio" id="gender-other" name="gender" value="other" /> Other</label>
+              </div>
+
+              <label>Hobbies</label>
+              <div class="check-group" id="hobbies-group" name="hobbies-group">
+                <label><input type="checkbox" id="hobby-reading" name="hobbies" value="reading" /> Reading</label>
+                <label><input type="checkbox" id="hobby-coding" name="hobbies" value="coding" checked /> Coding</label>
+                <label><input type="checkbox" id="hobby-gaming" name="hobbies" value="gaming" /> Gaming</label>
+                <label><input type="checkbox" id="hobby-music" name="hobbies" value="music" /> Music</label>
+                <label><input type="checkbox" id="hobby-travel" name="hobbies" value="travel" checked /> Travel</label>
+              </div>
+
+              <label for="country">Country</label>
+              <select id="country" name="country">
+                <option value="">-- Select Country --</option>
+                <option value="india">India</option>
+                <option value="usa">United States</option>
+                <option value="uk">United Kingdom</option>
+                <option value="canada">Canada</option>
+                <option value="germany">Germany</option>
+                <option value="australia">Australia</option>
+                <option value="japan">Japan</option>
+                <option value="france">France</option>
+              </select>
+
+              <label for="bio">Bio / Comments</label>
+              <textarea id="bio" name="bio" rows="3" placeholder="Tell us about yourself…"></textarea>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn btn--primary" id="register-btn" name="register-btn">Register</button>
+            <button type="reset" class="btn btn--outline" id="reset-btn" name="reset-btn" style="margin-left:10px;">Reset</button>
+          </div>
+        </form>
+        <p id="registration-result" name="registration-result" style="margin-top:14px;color:var(--success);font-weight:500;"></p>
+      </div>
+    </section>
+
+    <!-- ═══════════ 3. CHECKBOX TESTING AREA ═══════════ -->
+    <section class="section" id="checkbox-section" name="checkbox-section">
+      <h2 class="section__title" id="checkbox-title" name="checkbox-title">☑️ Checkbox Testing Area</h2>
+      <p class="section__sub" id="checkbox-sub" name="checkbox-sub">Count checked vs unchecked checkboxes for Selenium assertions.</p>
+
+      <div class="card" id="checkbox-card" name="checkbox-card">
+        <div class="check-group" id="test-checkbox-group" name="test-checkbox-group">
+          <label><input type="checkbox" id="cb-java" name="test-cb" value="java" class="test-checkbox" checked /> Java</label>
+          <label><input type="checkbox" id="cb-python" name="test-cb" value="python" class="test-checkbox" /> Python</label>
+          <label><input type="checkbox" id="cb-javascript" name="test-cb" value="javascript" class="test-checkbox" checked /> JavaScript</label>
+          <label><input type="checkbox" id="cb-csharp" name="test-cb" value="csharp" class="test-checkbox" /> C#</label>
+          <label><input type="checkbox" id="cb-ruby" name="test-cb" value="ruby" class="test-checkbox" checked /> Ruby</label>
+          <label><input type="checkbox" id="cb-php" name="test-cb" value="php" class="test-checkbox" /> PHP</label>
+          <label><input type="checkbox" id="cb-swift" name="test-cb" value="swift" class="test-checkbox" /> Swift</label>
+          <label><input type="checkbox" id="cb-go" name="test-cb" value="go" class="test-checkbox" /> Go</label>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:14px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn--info" id="count-checkboxes-btn" name="count-checkboxes-btn" onclick="countCheckboxes()">Count Checked</button>
+          <span id="checkbox-count-result" name="checkbox-count-result" style="color:var(--accent-light);font-weight:600;"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ 4. DROPDOWN / LIST SECTION ═══════════ -->
+    <section class="section" id="dropdown-section" name="dropdown-section">
+      <h2 class="section__title" id="dropdown-title" name="dropdown-title">📋 Dropdowns &amp; Lists</h2>
+      <p class="section__sub" id="dropdown-sub" name="dropdown-sub">Test single-select dropdowns and multi-select lists.</p>
+
+      <div class="grid-2">
+        <div class="card" id="single-select-card" name="single-select-card">
+          <div class="card__title">Single Select Dropdown</div>
+          <label for="programming-lang">Favorite Language</label>
+          <select id="programming-lang" name="programming-lang">
+            <option value="">-- Choose --</option>
+            <option value="java">Java</option>
+            <option value="python">Python</option>
+            <option value="javascript">JavaScript</option>
+            <option value="csharp">C#</option>
+            <option value="ruby">Ruby</option>
+            <option value="kotlin">Kotlin</option>
+            <option value="typescript">TypeScript</option>
+            <option value="rust">Rust</option>
+          </select>
+          <button class="btn btn--outline" id="count-options-btn" name="count-options-btn" onclick="countOptions()">Count Options</button>
+          <span id="options-count-result" name="options-count-result" style="margin-left:10px;color:var(--accent-light);font-weight:600;"></span>
+        </div>
+
+        <div class="card" id="multi-select-card" name="multi-select-card">
+          <div class="card__title">Multi-Select List</div>
+          <label for="frameworks">Select Frameworks (Ctrl+Click)</label>
+          <select id="frameworks" name="frameworks" multiple>
+            <option value="react">React</option>
+            <option value="angular">Angular</option>
+            <option value="vue">Vue.js</option>
+            <option value="svelte">Svelte</option>
+            <option value="django">Django</option>
+            <option value="flask">Flask</option>
+            <option value="spring">Spring Boot</option>
+            <option value="express">Express.js</option>
+          </select>
+          <button class="btn btn--outline" id="count-multi-btn" name="count-multi-btn" onclick="countMultiOptions()" style="margin-top:10px;">Count Items</button>
+          <span id="multi-count-result" name="multi-count-result" style="margin-left:10px;color:var(--accent-light);font-weight:600;"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ 5. BUTTONS SECTION ═══════════ -->
+    <section class="section" id="buttons-section" name="buttons-section">
+      <h2 class="section__title" id="buttons-title" name="buttons-title">🔘 Buttons</h2>
+      <p class="section__sub" id="buttons-sub" name="buttons-sub">Click different button types and verify alerts &amp; actions.</p>
+
+      <div class="card" id="buttons-card" name="buttons-card">
+        <div class="btn-group" id="buttons-group" name="buttons-group">
+          <button class="btn btn--primary" id="btn-add" name="btn-add" onclick="showToast('Add action triggered!','success')">➕ Add</button>
+          <button class="btn btn--danger"  id="btn-delete" name="btn-delete" onclick="showToast('Delete action triggered!','error')">🗑️ Delete</button>
+          <button class="btn btn--warning" id="btn-update" name="btn-update" onclick="showToast('Update action triggered!','info')">✏️ Update</button>
+          <button class="btn btn--success" id="btn-submit" name="btn-submit" onclick="showToast('Submit action triggered!','success')">✅ Submit</button>
+          <button class="btn btn--outline" id="btn-cancel" name="btn-cancel" onclick="showToast('Cancel action triggered!','info')">❌ Cancel</button>
+          <button class="btn btn--info"    id="btn-refresh" name="btn-refresh" onclick="showToast('Refresh action triggered!','info')">🔄 Refresh</button>
+          <button class="btn btn--disabled" id="btn-disabled" name="btn-disabled" disabled>🚫 Disabled</button>
+        </div>
+
+        <div style="margin-top:24px;">
+          <button class="btn btn--primary" id="btn-alert" name="btn-alert" onclick="alert('Hello from Selenium Test Lab!')">Show Alert</button>
+          <button class="btn btn--outline" id="btn-confirm" name="btn-confirm" onclick="handleConfirm()" style="margin-left:10px;">Show Confirm</button>
+          <button class="btn btn--outline" id="btn-prompt" name="btn-prompt" onclick="handlePrompt()" style="margin-left:10px;">Show Prompt</button>
+        </div>
+        <p id="dialog-result" name="dialog-result" style="margin-top:12px;color:var(--accent-light);font-weight:500;"></p>
+      </div>
+    </section>
+
+    <!-- ═══════════ 6. LINKS SECTION ═══════════ -->
+    <section class="section" id="links-section" name="links-section">
+      <h2 class="section__title" id="links-title" name="links-title">🔗 Links</h2>
+      <p class="section__sub" id="links-sub" name="links-sub">External navigation links for Selenium link testing.</p>
+
+      <div class="card" id="links-card" name="links-card">
+        <ul class="links-list" id="links-list" name="links-list">
+          <li><a href="https://www.google.com" id="link-google" name="link-google" target="_blank" rel="noopener"><span class="link-icon">🌐</span> Google</a></li>
+          <li><a href="https://www.amazon.in" id="link-amazon" name="link-amazon" target="_blank" rel="noopener"><span class="link-icon">🛒</span> Amazon India</a></li>
+          <li><a href="https://github.com" id="link-github" name="link-github" target="_blank" rel="noopener"><span class="link-icon">🐙</span> GitHub</a></li>
+          <li><a href="https://www.wikipedia.org" id="link-wikipedia" name="link-wikipedia" target="_blank" rel="noopener"><span class="link-icon">📚</span> Wikipedia</a></li>
+          <li><a href="https://stackoverflow.com" id="link-stackoverflow" name="link-stackoverflow" target="_blank" rel="noopener"><span class="link-icon">💡</span> Stack Overflow</a></li>
+          <li><a href="https://www.selenium.dev" id="link-selenium" name="link-selenium" target="_blank" rel="noopener"><span class="link-icon">🧪</span> Selenium Official</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ═══════════ 7. IMAGES SECTION ═══════════ -->
+    <section class="section" id="images-section" name="images-section">
+      <h2 class="section__title" id="images-title" name="images-title">🖼️ Images</h2>
+      <p class="section__sub" id="images-sub" name="images-sub">Placeholder images with alt attributes for image element testing.</p>
+
+      <div class="img-gallery" id="image-gallery" name="image-gallery">
+        <figure id="img-figure-1" name="img-figure-1">
+          <img src="https://picsum.photos/seed/selenium1/600/400" alt="Automation landscape" id="img-1" name="img-1" />
+          <figcaption id="img-caption-1">Automation Landscape</figcaption>
+        </figure>
+        <figure id="img-figure-2" name="img-figure-2">
+          <img src="https://picsum.photos/seed/selenium2/600/400" alt="Code workspace" id="img-2" name="img-2" />
+          <figcaption id="img-caption-2">Code Workspace</figcaption>
+        </figure>
+        <figure id="img-figure-3" name="img-figure-3">
+          <img src="https://picsum.photos/seed/selenium3/600/400" alt="Testing dashboard" id="img-3" name="img-3" />
+          <figcaption id="img-caption-3">Testing Dashboard</figcaption>
+        </figure>
+        <figure id="img-figure-4" name="img-figure-4">
+          <img src="https://picsum.photos/seed/selenium4/600/400" alt="DevOps pipeline" id="img-4" name="img-4" />
+          <figcaption id="img-caption-4">DevOps Pipeline</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ═══════════ 8. TABLE SECTION ═══════════ -->
+    <section class="section" id="table-section" name="table-section">
+      <h2 class="section__title" id="table-title" name="table-title">📊 Student Records Table</h2>
+      <p class="section__sub" id="table-sub" name="table-sub">Practice reading table data, iterating rows, and asserting cell values.</p>
+
+      <div class="card" id="table-card" name="table-card" style="overflow-x:auto;">
+        <table class="styled-table" id="student-table" name="student-table">
+          <thead id="table-head" name="table-head">
+            <tr id="table-header-row">
+              <th id="th-id" name="th-id">#</th>
+              <th id="th-name" name="th-name">Name</th>
+              <th id="th-marks" name="th-marks">Marks</th>
+              <th id="th-grade" name="th-grade">Grade</th>
+              <th id="th-status" name="th-status">Status</th>
+            </tr>
+          </thead>
+          <tbody id="table-body" name="table-body">
+            <tr id="row-1" name="row-1"><td>1</td><td id="name-1">Aarav Sharma</td><td id="marks-1">92</td><td>A+</td><td><span class="badge badge--pass" id="status-1">Pass</span></td></tr>
+            <tr id="row-2" name="row-2"><td>2</td><td id="name-2">Priya Patel</td><td id="marks-2">78</td><td>B+</td><td><span class="badge badge--pass" id="status-2">Pass</span></td></tr>
+            <tr id="row-3" name="row-3"><td>3</td><td id="name-3">Rahul Kumar</td><td id="marks-3">33</td><td>F</td><td><span class="badge badge--fail" id="status-3">Fail</span></td></tr>
+            <tr id="row-4" name="row-4"><td>4</td><td id="name-4">Sneha Gupta</td><td id="marks-4">85</td><td>A</td><td><span class="badge badge--pass" id="status-4">Pass</span></td></tr>
+            <tr id="row-5" name="row-5"><td>5</td><td id="name-5">Vikram Singh</td><td id="marks-5">45</td><td>C</td><td><span class="badge badge--pass" id="status-5">Pass</span></td></tr>
+            <tr id="row-6" name="row-6"><td>6</td><td id="name-6">Ananya Iyer</td><td id="marks-6">28</td><td>F</td><td><span class="badge badge--fail" id="status-6">Fail</span></td></tr>
+            <tr id="row-7" name="row-7"><td>7</td><td id="name-7">Deepak Verma</td><td id="marks-7">91</td><td>A+</td><td><span class="badge badge--pass" id="status-7">Pass</span></td></tr>
+            <tr id="row-8" name="row-8"><td>8</td><td id="name-8">Kavita Reddy</td><td id="marks-8">67</td><td>B</td><td><span class="badge badge--pass" id="status-8">Pass</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══════════ 9. DYNAMIC JAVASCRIPT SECTION ═══════════ -->
+    <section class="section" id="dynamic-section" name="dynamic-section">
+      <h2 class="section__title" id="dynamic-title" name="dynamic-title">⚙️ Dynamic Elements</h2>
+      <p class="section__sub" id="dynamic-sub" name="dynamic-sub">Test show/hide, dynamic list manipulation, and live interactions.</p>
+
+      <div class="grid-2">
+        <!-- Show / Hide -->
+        <div class="card" id="showhide-card" name="showhide-card">
+          <div class="card__title">Show / Hide Element</div>
+          <button class="btn btn--primary" id="toggle-btn" name="toggle-btn" onclick="toggleElement()">Toggle Content</button>
+          <div class="toggle-box" id="toggle-content" name="toggle-content">
+            <p id="toggle-text" name="toggle-text">🎉 This content can be toggled! Selenium can verify its visibility.</p>
+          </div>
+        </div>
+
+        <!-- Dynamic List -->
+        <div class="card" id="dynamic-list-card" name="dynamic-list-card">
+          <div class="card__title">Dynamic List</div>
+          <div style="display:flex;gap:10px;margin-bottom:14px;">
+            <input type="text" id="new-item-input" name="new-item-input" placeholder="Enter an item…" style="margin-bottom:0;flex:1;" />
+            <button class="btn btn--success" id="add-item-btn" name="add-item-btn" onclick="addListItem()">Add</button>
+          </div>
+          <ul class="dynamic-list" id="dynamic-list" name="dynamic-list">
+            <li id="list-item-1" name="list-item-1">Learn Selenium <button class="remove-btn" onclick="this.parentElement.remove()">✕</button></li>
+            <li id="list-item-2" name="list-item-2">Write Test Cases <button class="remove-btn" onclick="this.parentElement.remove()">✕</button></li>
+            <li id="list-item-3" name="list-item-3">Run Automation <button class="remove-btn" onclick="this.parentElement.remove()">✕</button></li>
+          </ul>
+          <p style="margin-top:10px;">
+            <button class="btn btn--outline" id="count-list-btn" name="count-list-btn" onclick="countListItems()">Count Items</button>
+            <span id="list-count-result" name="list-count-result" style="margin-left:10px;color:var(--accent-light);font-weight:600;"></span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Extra test fields -->
+      <div class="card" id="extra-card" name="extra-card" style="margin-top:28px;">
+        <div class="card__title">Extra Test Elements</div>
+        <div class="grid-3">
+          <div>
+            <label for="readonly-input">Read-Only Input</label>
+            <input type="text" id="readonly-input" name="readonly-input" value="Cannot edit me" readonly />
+          </div>
+          <div>
+            <label for="disabled-input">Disabled Input</label>
+            <input type="text" id="disabled-input" name="disabled-input" value="I am disabled" disabled />
+          </div>
+          <div>
+            <label for="placeholder-input">Placeholder Input</label>
+            <input type="text" id="placeholder-input" name="placeholder-input" placeholder="I have placeholder text" />
+          </div>
+          <div>
+            <label for="number-input">Number Input</label>
+            <input type="number" id="number-input" name="number-input" placeholder="42" min="0" max="100" />
+          </div>
+          <div>
+            <label for="color-input">Color Picker</label>
+            <input type="color" id="color-input" name="color-input" value="#6c63ff" style="height:42px;padding:4px;" />
+          </div>
+          <div>
+            <label for="range-input">Range Slider</label>
+            <input type="range" id="range-input" name="range-input" min="0" max="100" value="50" style="width:100%;accent-color:var(--accent);" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ HIDDEN ELEMENT ═══════════ -->
+    <div class="hidden-element" id="hidden-div" name="hidden-div">This is a hidden div for Selenium testing. It should not be visible on the page.</div>
+    <input type="hidden" id="hidden-input" name="hidden-input" value="secret-token-xyz" />
+
+  </main>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <footer class="footer" id="footer" name="footer">
+    <p id="footer-text" name="footer-text">© 2026 <span>Selenium Test Lab</span> — Built for Automation Testing Practice</p>
+    <p id="footer-credit" name="footer-credit" style="margin-top:4px;">Designed with ⚡ for QA Engineers &amp; Developers</p>
+  </footer>
+
+  <!-- ═══════════ TOAST NOTIFICATION ═══════════ -->
+  <div class="toast" id="toast-notification" name="toast-notification"></div>
+
+  <!-- ═══════════ JAVASCRIPT ═══════════ -->
+  <script>
+    /* ---------- Toast Notification ---------- */
+    function showToast(message, type) {
+      const toast = document.getElementById('toast-notification');
+      toast.textContent = message;
+      toast.className = 'toast toast--' + (type || 'info') + ' show';
+      setTimeout(() => { toast.classList.remove('show'); }, 2800);
+    }
+
+    /* ---------- Login ---------- */
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const pass  = document.getElementById('login-password').value;
+      const result = document.getElementById('login-result');
+
+      if (email === 'admin@test.com' && pass === 'Test@1234') {
+        result.style.color = 'var(--success)';
+        result.textContent = '✅ Login successful! Welcome, Admin.';
+        showToast('Login successful!', 'success');
+      } else {
+        result.style.color = 'var(--danger)';
+        result.textContent = '❌ Invalid credentials. Please try again.';
+        showToast('Login failed!', 'error');
+      }
+    }
+
+    /* ---------- Registration Form ---------- */
+    function handleRegistration(e) {
+      e.preventDefault();
+      const first = document.getElementById('first-name').value.trim();
+      const last  = document.getElementById('last-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+
+      if (!first || !last || !email) {
+        showToast('Please fill all required fields.', 'error');
+        return false;
+      }
+
+      const result = document.getElementById('registration-result');
+      result.textContent = '✅ Registration successful for ' + first + ' ' + last + '!';
+      showToast('Registration submitted!', 'success');
+      return false;
+    }
+
+    /* ---------- Checkbox Counter ---------- */
+    function countCheckboxes() {
+      const checkboxes = document.querySelectorAll('.test-checkbox');
+      const checked   = document.querySelectorAll('.test-checkbox:checked').length;
+      const unchecked = checkboxes.length - checked;
+      const result = document.getElementById('checkbox-count-result');
+      result.textContent = 'Total: ' + checkboxes.length + ' | Checked: ' + checked + ' | Unchecked: ' + unchecked;
+    }
+
+    /* ---------- Dropdown Counters ---------- */
+    function countOptions() {
+      const select = document.getElementById('programming-lang');
+      // Exclude the placeholder option
+      const count = select.options.length - 1;
+      document.getElementById('options-count-result').textContent = 'Options: ' + count;
+    }
+
+    function countMultiOptions() {
+      const select = document.getElementById('frameworks');
+      document.getElementById('multi-count-result').textContent = 'Items: ' + select.options.length;
+    }
+
+    /* ---------- Show / Hide Toggle ---------- */
+    function toggleElement() {
+      const el = document.getElementById('toggle-content');
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+
+    /* ---------- Dynamic List ---------- */
+    let itemCounter = 3;
+    function addListItem() {
+      const input = document.getElementById('new-item-input');
+      const value = input.value.trim();
+      if (!value) { showToast('Please enter an item.', 'error'); return; }
+
+      itemCounter++;
+      const li = document.createElement('li');
+      li.id = 'list-item-' + itemCounter;
+      li.name = 'list-item-' + itemCounter;
+      li.innerHTML = value + ' <button class="remove-btn" onclick="this.parentElement.remove()">✕</button>';
+      document.getElementById('dynamic-list').appendChild(li);
+      input.value = '';
+      showToast('Item added!', 'success');
+    }
+
+    function countListItems() {
+      const count = document.getElementById('dynamic-list').children.length;
+      document.getElementById('list-count-result').textContent = 'List items: ' + count;
+    }
+
+    /* ---------- Confirm & Prompt Dialogs ---------- */
+    function handleConfirm() {
+      const result = confirm('Do you want to proceed?');
+      document.getElementById('dialog-result').textContent = result ? '✅ You clicked OK.' : '❌ You clicked Cancel.';
+    }
+
+    function handlePrompt() {
+      const value = prompt('Enter your name:');
+      document.getElementById('dialog-result').textContent = value ? '👋 Hello, ' + value + '!' : 'No input provided.';
+    }
+
+    /* ---------- Keyboard shortcut for Enter on dynamic list input ---------- */
+    document.getElementById('new-item-input').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); addListItem(); }
+    });
+  </script>
+
+</body>
+</html>
